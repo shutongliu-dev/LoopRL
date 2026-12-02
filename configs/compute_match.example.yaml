@@ -1,0 +1,75 @@
+# Experiment specification for preregistration. This is not a veRL/Hydra trainer config.
+# Resolve paths to the pinned local snapshots and verify hashes before any launch.
+schema_version: 1
+experiment: qwen3_1p7b_damping_compute_match
+status: draft_preregistration
+base:
+  model_id: Qwen/Qwen3-1.7B-Base
+  revision: ea980cb0a6c2ae4b936e82123acc929f1cec04c1
+  tokenizer_revision: ea980cb0a6c2ae4b936e82123acc929f1cec04c1
+data:
+  train:
+    path: data/math_train_unfiltered.jsonl
+    sha256: 25d3458ba44110d9c0a0241c1325dc2d100e7254879d1e9bbcff3b53facc1e47
+  validation:
+    path: data/math_validation.jsonl
+    sha256: 72bd39732dc5276778844fbf54524a98df0ea8cb73704b86adc805dedfa2d1ac
+  test:
+    gsm8k:
+      path: data/math_eval_gsm8k_test.jsonl
+      sha256: 0237e34e9f084e6eaaf413330f5aa8ed1b27040007b2e859c493e3b32d60c492
+    math500:
+      path: data/math_eval_math500.jsonl
+      sha256: f7a660ca3d72f44b1f7aa534f5468beb9dea0cb400b5eb92413e34154474871e
+arms:
+  dense:
+    training_loop_count: 1
+    test_loop_counts: [1]
+  damping:
+    training_loop_count: 2
+    test_loop_counts: [1, 2]
+    physical_block: [12, 16]  # Half-open interval.
+    damping_mode: inverse_depth
+    training_alpha: 0.5
+runtime:
+  native_profile: vllm_0_28_0
+  gpus_per_arm: 2
+  compute_dtype: bfloat16
+training:
+  paired_data_and_model_seed: 42
+  replication_seeds: [43, 44]
+  algorithm: grpo
+  prompts_per_update: 16
+  responses_per_prompt: 8
+  temperature: 1.0
+  top_p: 1.0
+  top_k: -1
+  max_prompt_tokens: 512
+  max_response_tokens: 384
+  behavior_log_probs: stored_rollout
+  reference_policy: frozen_initial_checkpoint_with_matching_architecture
+  ppo_epochs: 1
+  clip_epsilon: 0.2
+  kl_loss_coefficient: 0.01
+  learning_rate: 0.000001
+  lr_schedule: constant
+  gradient_checkpointing: true
+budget:
+  max_training_flops: 150000000000000000
+  accounting: looprl_unpadded_total_with_reference_and_recompute
+  optimizer_step_cap: 600
+  wall_hours_cap_per_arm: 6
+  stop: first_complete_update_at_or_above_target
+  fail_below_target_without_matched_comparison: true
+evaluation:
+  checkpoint_selection: budget_end_checkpoint
+  primary_dataset: math500
+  minimum_relevant_gain_pp: 1.0
+  confirmatory_test_loop_count: 1
+  secondary_datasets: [gsm8k]
+  dtype: bfloat16
+  attention_backend: sdpa
+  sampling: greedy
+  use_cache: true
+  max_new_tokens: 512
+  microbatch_size: 64
