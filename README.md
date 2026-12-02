@@ -4,7 +4,9 @@ LoopRL retrofits pretrained language models with a fixed-depth shared block for 
 
 See [status](STATUS.md) for verified features, [architecture](docs/architecture.md) for the model contract, and [compatibility](docs/compatibility.md) for dependency pins.
 
-The [research record (中文)](docs/research_progress.md) tracks experimental findings. The [experiment queue](docs/experiment_queue.md) defines the next comparisons and their launch gates.
+Dense-to-Loop experiments and their research record live in the main project repository. [densetolooprl](https://github.com/shutongliu-dev/densetolooprl) · [Research record (中文)](docs/research_progress.md)
+
+The [experiment queue](docs/experiment_queue.md) defines the next comparisons and their launch gates.
 
 ## Reference quickstart
 
