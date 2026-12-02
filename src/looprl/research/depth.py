@@ -83,7 +83,17 @@ def enumerate_cases(cfg: Mapping[str, Any], root: Path) -> list[DepthCase]:
 
 def _status(case: DepthCase) -> str:
     root = case.checkpoint
-    return "ready" if root and (root / "config.json").is_file() else "missing_checkpoint"
+    if root is None or not (root / "config.json").is_file():
+        return "missing_checkpoint"
+    for weights in ("model.safetensors", "pytorch_model.bin"):
+        if (root / weights).is_file():
+            return "ready"
+        index = root / f"{weights}.index.json"
+        if index.is_file():
+            names = set(json.loads(index.read_text(encoding="utf-8"))["weight_map"].values())
+            if names and all((root / name).is_file() for name in names):
+                return "ready"
+    return "missing_checkpoint"
 
 
 def _prompt(question: str) -> str:
@@ -128,6 +138,7 @@ def _evaluate(
     out: Path,
 ) -> dict[str, Any]:
     import torch
+    from transformers import GenerationConfig
 
     model.config.loop = case.schedule.to_dict()
     case.schedule.stages(model.config.num_hidden_layers)
@@ -140,14 +151,14 @@ def _evaluate(
     if device.type == "cuda":
         torch.cuda.synchronize(device)
         torch.cuda.empty_cache()
-    generation_kwargs = {
-        "use_cache": cached,
-        "max_new_tokens": limit,
-        "do_sample": False,
-        "num_beams": 1,
-        "eos_token_id": tokenizer.eos_token_id,
-        "pad_token_id": tokenizer.pad_token_id,
-    }
+    generation_kwargs = GenerationConfig(
+        use_cache=cached,
+        max_new_tokens=limit,
+        do_sample=False,
+        num_beams=1,
+        eos_token_id=tokenizer.eos_token_id,
+        pad_token_id=tokenizer.pad_token_id,
+    )
     for start in range(0, len(prompts), batch_size):
         encoded = tokenizer(
             prompts[start : start + batch_size],
@@ -165,12 +176,12 @@ def _evaluate(
         with torch.inference_mode():
             if start == 0:
                 for _ in range(cfg.get("warmup_repetitions", 0)):
-                    model.generate(**encoded, **generation_kwargs)
+                    model.generate(**encoded, generation_config=generation_kwargs)
                 if device.type == "cuda":
                     torch.cuda.synchronize(device)
                     torch.cuda.reset_peak_memory_stats(device)
             started = time.perf_counter()
-            generated = model.generate(**encoded, **generation_kwargs)
+            generated = model.generate(**encoded, generation_config=generation_kwargs)
         if device.type == "cuda":
             torch.cuda.synchronize(device)
         generation_seconds += time.perf_counter() - started
@@ -235,7 +246,7 @@ def _evaluate(
 
 def run(cfg: Mapping[str, Any], root: Path, out: Path, *, device_name: str) -> list[dict[str, Any]]:
     import torch
-    from transformers import AutoConfig, AutoTokenizer
+    from transformers import AutoConfig, AutoTokenizer, GenerationConfig
     from transformers import __version__ as transformers_version
 
     import looprl.hf_registration  # noqa: F401
@@ -317,6 +328,8 @@ def run(cfg: Mapping[str, Any], root: Path, out: Path, *, device_name: str) -> l
         if any(diagnostics[key] for key in ("missing_keys", "unexpected_keys", "mismatched_keys")):
             raise ValueError(f"Checkpoint did not load strictly: {diagnostics}")
         model = model.to(device).eval()
+        # HF fills unspecified fields from the model's attached generation settings.
+        model.generation_config = GenerationConfig()
         config_sha = hashlib.sha256((checkpoint / "config.json").read_bytes()).hexdigest()
         for case in group:
             row = _evaluate(

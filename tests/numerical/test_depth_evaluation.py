@@ -55,6 +55,7 @@ def test_fixed_alpha_changes_k1_and_cached_matches(tiny_config):
 
 def test_tiny_depth_sweep_records_missing_and_estimates_flops_if_requested(tiny_config, tmp_path):
     model = Qwen3LoopForCausalLM(tiny_config())
+    model.generation_config.return_dict_in_generate = True
     model.save_pretrained(tmp_path / "checkpoint")
     vocab = {"[PAD]": 0, "[UNK]": 1, "[EOS]": 2, "solve": 3, "one": 4}
     raw = Tokenizer(WordLevel(vocab, unk_token="[UNK]"))

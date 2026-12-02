@@ -19,7 +19,6 @@ def pareto_frontier(rows: Sequence[Mapping[str, Any]], cost: str) -> list[Mappin
 
 def plot_depth_sweep(rows: Sequence[Mapping[str, Any]], out: Path) -> None:
     import matplotlib.pyplot as plt
-    import numpy as np
 
     by_dataset = defaultdict(list)
     for row in rows:
@@ -57,9 +56,9 @@ def plot_depth_sweep(rows: Sequence[Mapping[str, Any]], out: Path) -> None:
             cells = [r for r in dataset_rows if r["damping_mode"] == mode]
             steps = sorted({r["step"] for r in cells})
             depths = sorted({r["test_loops"] for r in cells})
-            matrix = np.full((len(steps), len(depths)), np.nan)
+            matrix = [[float("nan")] * len(depths) for _ in steps]
             for row in cells:
-                matrix[steps.index(row["step"]), depths.index(row["test_loops"])] = (
+                matrix[steps.index(row["step"])][depths.index(row["test_loops"])] = (
                     100 * row["accuracy"]
                 )
             fig, ax = plt.subplots(figsize=(6, 3.6), layout="constrained")

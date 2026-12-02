@@ -23,7 +23,8 @@ class LoopQwen3ForCausalLM(Qwen3ForCausalLM):
         config = vllm_config.model_config.hf_config
         if not isinstance(config, Qwen3LoopConfig):
             raise TypeError("LoopRL's native model requires the registered Qwen3LoopConfig")
-        if config.loop_config is not None and config.loop_config.damping_policy == "fixed":
+        schedule = config.loop_config
+        if schedule is not None and schedule.damping_policy == "fixed":
             raise NotImplementedError("Fixed-alpha damping is qualified only for HF evaluation")
         parallel = vllm_config.parallel_config
         if parallel.tensor_parallel_size != 1 or parallel.pipeline_parallel_size != 1:
@@ -44,7 +45,7 @@ class LoopQwen3ForCausalLM(Qwen3ForCausalLM):
             raise NotImplementedError("LoopRL requires standard causal attention")
         super().__init__(vllm_config=vllm_config, prefix=prefix)
         self.architecture_fingerprint = config.architecture_fingerprint
-        self.loop_schedule = config.loop_config
+        self.loop_schedule = schedule
         self.extra_attentions = nn.ModuleDict()
         physical_ids = (
             range(config.num_hidden_layers)
