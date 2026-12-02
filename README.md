@@ -37,4 +37,4 @@ Use the original checkpoint's tokenizer. Optional reference caching requires eva
 | --- | --- | --- |
 | Hugging Face | Dense Qwen3 converted to fixed-depth Loop Qwen3 | FP32 and BF16 reference. Eager/SDPA with full attention and dynamic cache |
 | veRL FSDP2 | Loop Qwen3 | Single and dual H100 FP32/BF16 learner and reference validated ([runbook](docs/learner.md)) |
-| Native vLLM | Loop Qwen3 | Planned |
+| Native vLLM | Loop Qwen3 | Tiny vLLM 0.28.0 prefill, decode, and two-H100 synchronous GRPO verified ([runbook](docs/rollout.md)) |

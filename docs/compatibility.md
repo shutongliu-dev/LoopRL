@@ -15,3 +15,7 @@ LoopRL uses Apache-2.0. [veRL](https://github.com/verl-project/verl/blob/v0.9.1/
 
 
 The tested reference CUDA environment is recorded in [learner-cu128.txt](../requirements/learner-cu128.txt) and installed using the [learner runbook](learner.md). The freeze excludes the two editable packages and replaces the local wheel URL with the matching official CUDA 12.8 version.
+
+## Validated native profile
+
+The tiny native rollout and synchronous GRPO tests passed on two H100s running Python 3.11, PyTorch 2.13.0+cu130, Transformers 5.9.0, veRL 0.9.1, Ray 2.55.1 and vLLM 0.28.0. The environment passed `pip check`. The vLLM 0.24.0 candidate in the table remains a separate qualification. Use the tested native profile for the [rollout checks](rollout.md).

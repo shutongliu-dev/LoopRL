@@ -41,3 +41,21 @@ On 2026-12-02, ran commit `12e76c4c5f67cc859ad949cacf8c15db66862b7d` on two H100
 | BF16 | 0.001953125 | 0 | Exact |
 
 Both runs exited successfully. Both ranks wrote and restored their model, optimizer, scheduler, and RNG state. Replaying the next update after restore reproduced the parameters exactly. The two-rank reference log-probs initially matched the learner and were unchanged by actor updates.
+
+## M3, native vLLM
+
+A single H100 ran vLLM 0.28.0 in eager BF16 mode with FlashAttention and TP=1. The focal fixed-weight parity check uses two damped passes in both the HF reference and the vLLM executor. The non-training prefill and decode checks confirmed four physical layers, six distinct populated logical cache tensors, and the same parameter count as the HF checkpoint. The check with Transformers 5.9.0 scored 507 prefill tokens and 231 decode tokens. The mean absolute log-prob differences were 0.00123 and 0.00129, respectively. Mean forward KL was below 0.000002 in both phases and top-1 agreement exceeded 98% in both phases.
+
+A separate vLLM 0.28.0 probe with Transformers 5.22.1 passed the same gates for naive two and four passes and damped four passes. Its expanded single-pass decode ranking was 97.84% despite passing the log-prob and KL budgets. See [known issues](known_issues.md).
+
+## M4, two-H100 synchronous GRPO
+
+On 2026-12-02, the fixed-depth tiny fixture completed three actual veRL V1 GRPO updates with Ray and two FSDP2 ranks, each colocated with one TP=1 native vLLM replica. The learner, frozen reference, and rollout use damped two-pass execution. The stack was Python 3.11, PyTorch 2.13.0+cu130, Transformers 5.9.0, veRL 0.9.1, Ray 2.55.1, and vLLM 0.28.0.
+
+| GRPO step | Rollout weight version | Mean absolute log-prob difference | P99 absolute difference | Maximum absolute difference | Scored response tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0 | 0.001382 | 0.004183 | 0.005609 | 128 |
+| 2 | 1 | 0.001041 | 0.003386 | 0.003804 | 128 |
+| 3 | 2 | 0.000921 | 0.003013 | 0.003730 | 120 |
+
+The run published initial weights and then versions 1, 2 and 3. Every observed rollout trajectory used the expected version. Both ranks wrote model, optimizer and runtime state at every step. In the shared layer 1 query projection, all 8,192 entries on each rank changed between steps 1 and 2 and again between steps 2 and 3. The run exited with status zero. See [the integration runbook](rollout.md).

@@ -11,3 +11,6 @@
 6. Isolate the learner gradient check from optimizer sensitivity to tiny gradient differences. Compare the engine gradient to an independently computed HF gradient, then feed the same validated gradient into both optimizers to test AdamW and its state. The BF16 oracle mirrors parameter casts, preserves FP32 RoPE buffers, and accumulates microbatch gradients in FP32. The FP32 oracle computes the entire global batch independently.
 
 7. Qualify the two-rank FSDP2 worker on the same seeded fixture and global batch as the single-rank test. Keep the Ray controller and vLLM rollout gates separate from the learner checks.
+
+8. Keep independent vLLM Attention modules for recurrent invocations and reuse the physical projection, RMSNorm, and MLP weights. Copy only the damping entry state before execution because the native fused residual operation can mutate its input.
+9. Run the synchronous workflow through veRL V1 on Ray and gate each actor update on both the upstream rollout weight version and sampled-token log-prob parity. Accept weights as synchronized only after the upstream update operation returns.
