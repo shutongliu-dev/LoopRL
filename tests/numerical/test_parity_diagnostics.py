@@ -224,6 +224,12 @@ def test_synchronization_publishes_before_scoring_and_rejects_stale_version() ->
     report = summarize_synchronization(events)
     assert [score.published_version for score in report.scored_versions] == [0, 1]
     assert report.final_published_version == 2
+    sparse = [dict(event) for event in events]
+    for metric in ("mean", "p99", "max", "ratio_mean"):
+        sparse[4].pop(metric)
+    assert len(summarize_synchronization(sparse, audit_stride=50).scored_versions) == 1
+    with pytest.raises(ValueError, match="score statistics"):
+        summarize_synchronization(sparse)
     events[4]["weight_version"] = 0
     with pytest.raises(ValueError, match="Stale"):
         summarize_synchronization(events)

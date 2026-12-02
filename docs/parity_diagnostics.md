@@ -39,4 +39,6 @@ The reported likelihood ratio is `exp(HF learner log-prob − native behavior lo
 
 The existing dual-H100 GRPO driver now writes `weight_sync.json`. It checks the ordered publication, independent score, update and next publication events, and rejects stale behavior versions. This tracks score quality across published versions using the real GRPO audit. Prompts can differ across updates. The final published weight version has no score unless the driver generates another batch. The full-vocabulary and layer-trace probe covers fixed model snapshots, and the synchronized training audit covers selected response tokens.
 
+`summarize_synchronization(events, audit_stride=50)` can verify a production log that recomputes scores at step 1 and every 50 steps. It still requires behavior tokens and the matching weight version before every update. Pass events through the last completed publication for a live log. The default requires independent score statistics at every step.
+
 To isolate the cause of a production mismatch, compare Dense against the recurrent variants with the same backend, weights and token trajectories first. Compare the two precision modes, controlled padding, and cached versus uncached HF paths before attributing a vLLM–learner gap to the loop or to damping.

@@ -81,6 +81,7 @@ def test_tiny_depth_sweep_records_missing_and_estimates_flops_if_requested(tiny_
         "max_new_tokens": 2,
         "dtype": "float32",
         "seed": 7,
+        "estimate_flops": True,
         "verifier": f"{__name__}:score_test",
     }
     manifest = _manifest(enumerate_cases(cfg, tmp_path))
@@ -89,6 +90,7 @@ def test_tiny_depth_sweep_records_missing_and_estimates_flops_if_requested(tiny_
     results = run(cfg, tmp_path, tmp_path / "results", device_name="cpu")
     assert len(results) == 6 and all(x["n"] == 2 for x in results)
     assert all(x["peak_allocated_bytes"] is None for x in results)
+    assert all(x["inference_flops"] > 0 and x["generated_tokens_per_second"] > 0 for x in results)
     assert len(json.loads((tmp_path / "results/error_transitions.json").read_text())) == 3
 
 

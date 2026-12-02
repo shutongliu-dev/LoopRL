@@ -23,8 +23,12 @@ class SynchronizationReport:
     final_published_version: int
 
 
-def summarize_synchronization(events: Iterable[Mapping[str, object]]) -> SynchronizationReport:
-    """Require publish → independently score → update → publish for every observed step."""
+def summarize_synchronization(
+    events: Iterable[Mapping[str, object]], *, audit_stride: int = 1
+) -> SynchronizationReport:
+    """Check every version and require score audits at step 1 and each stride boundary."""
+    if type(audit_stride) is not int or audit_stride < 1:
+        raise ValueError("audit_stride must be a positive integer")
     version = -1
     scores = []
     state = "initial"
@@ -44,16 +48,16 @@ def summarize_synchronization(events: Iterable[Mapping[str, object]]) -> Synchro
                 raise ValueError(f"Stale or unexpected snapshot score {event}")
             tokens = event.get("scored_tokens")
             numbers = tuple(event.get(key) for key in ("mean", "p99", "max", "ratio_mean"))
-            if (
-                type(tokens) is not int
-                or tokens <= 0
-                or any(
+            if type(tokens) is not int or tokens <= 0:
+                raise ValueError(f"Missing scored tokens for version {version}")
+            update = version + 1
+            if update == 1 or update % audit_stride == 0 or any(x is not None for x in numbers):
+                if any(
                     not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0
                     for value in numbers
-                )
-            ):
-                raise ValueError(f"Missing or invalid score statistics for version {version}")
-            scores.append(ScoredSnapshot(version, tokens, *numbers))
+                ):
+                    raise ValueError(f"Missing or invalid score statistics for version {version}")
+                scores.append(ScoredSnapshot(version, tokens, *numbers))
             state = "scored"
         elif kind == "actor_updated":
             if state != "scored" or step != version + 1:
