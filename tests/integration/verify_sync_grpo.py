@@ -3,10 +3,13 @@
 import argparse
 import json
 import os
+from dataclasses import asdict
 from importlib.metadata import version
 from pathlib import Path
 
 from native_fixture import make_grpo_case
+
+from looprl.diagnostics.synchronization import summarize_synchronization
 
 
 def configure(output):
@@ -127,6 +130,8 @@ def check(output):
     assert [r["step"] for r in rows if r["event"] == "actor_updated"] == [1, 2, 3]
     assert [r["weight_version"] for r in rows if r["event"] == "before_update"] == [0, 1, 2]
     assert [r["step"] for r in rows if r["event"] == "weights_synced"] == [0, 1, 2, 3]
+    sync = summarize_synchronization(rows)
+    (output / "weight_sync.json").write_text(json.dumps(asdict(sync), indent=2) + "\n")
     import torch
 
     for rank in (0, 1):

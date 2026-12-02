@@ -6,15 +6,15 @@ import torch
 from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import WhitespaceSplit
-from transformers import PreTrainedTokenizerFast
+from transformers import PreTrainedTokenizerFast, Qwen3Config, Qwen3ForCausalLM
 
 from looprl.models.qwen3 import Qwen3LoopConfig, Qwen3LoopForCausalLM
 
 
-def make_checkpoint(path: Path, loops: int, mode: str):
+def make_checkpoint(path: Path, loops: int, mode: str, *, dtype: torch.dtype = torch.bfloat16):
     path.mkdir(parents=True, exist_ok=False)
     torch.manual_seed(113)
-    config = Qwen3LoopConfig(
+    fields = dict(
         vocab_size=64,
         hidden_size=128,
         intermediate_size=256,
@@ -26,9 +26,17 @@ def make_checkpoint(path: Path, loops: int, mode: str):
         pad_token_id=0,
         bos_token_id=1,
         eos_token_id=2,
-        loop={"start_layer": 1, "end_layer": 3, "num_loops": loops, "mode": mode},
     )
-    model = Qwen3LoopForCausalLM(config).eval().to(torch.bfloat16)
+    if mode == "dense":
+        if loops != 1:
+            raise ValueError("Dense baseline requires one pass")
+        model = Qwen3ForCausalLM(Qwen3Config(**fields))
+    else:
+        config = Qwen3LoopConfig(
+            **fields, loop={"start_layer": 1, "end_layer": 3, "num_loops": loops, "mode": mode}
+        )
+        model = Qwen3LoopForCausalLM(config)
+    model = model.eval().to(dtype)
     model.save_pretrained(path)
     vocab = {"<pad>": 0, "<bos>": 1, "<eos>": 2, "<unk>": 3}
     vocab.update({f"w{i}": i for i in range(4, 64)})
