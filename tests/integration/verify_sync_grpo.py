@@ -105,7 +105,15 @@ class SyncTask:
         succeeded = False
         trainer = None
         try:
-            trainer = LoopPPOTrainerSync(config=config)
+            trainer_type = LoopPPOTrainerSync
+            if config.trainer.get("max_training_flops") is not None:
+                from looprl.integrations.verl_compute import ComputeBudgetMixin
+
+                class BudgetedSmokeTrainer(ComputeBudgetMixin, LoopPPOTrainerSync):
+                    pass
+
+                trainer_type = BudgetedSmokeTrainer
+            trainer = trainer_type(config=config)
             trainer.init()
             manager = AgentLoopManagerTQ.create(
                 config=config,
@@ -124,19 +132,28 @@ class SyncTask:
                 tq.close()
 
 
-def check(output):
+def check(output, *, verify_compute_budget=False):
     audit = output / "checkpoints" / "looprl_audit.jsonl"
     rows = [json.loads(line) for line in audit.read_text().splitlines()]
-    assert [r["step"] for r in rows if r["event"] == "actor_updated"] == [1, 2, 3]
-    assert [r["weight_version"] for r in rows if r["event"] == "before_update"] == [0, 1, 2]
-    assert [r["step"] for r in rows if r["event"] == "weights_synced"] == [0, 1, 2, 3]
+    steps = [1] if verify_compute_budget else [1, 2, 3]
+    assert [r["step"] for r in rows if r["event"] == "actor_updated"] == steps
+    assert [r["weight_version"] for r in rows if r["event"] == "before_update"] == [
+        step - 1 for step in steps
+    ]
+    assert [r["step"] for r in rows if r["event"] == "weights_synced"] == [0, *steps]
     sync = summarize_synchronization(rows)
     (output / "weight_sync.json").write_text(json.dumps(asdict(sync), indent=2) + "\n")
+    if verify_compute_budget:
+        final = output / "checkpoints" / "global_step_1" / "looprl_compute_budget.json"
+        ledger = json.loads(final.read_text())
+        assert ledger["step"] == 1
+        assert ledger["cumulative_flops"] > ledger["max_training_flops"] == 1
+        rows.append({"event": "flop_budget_exhausted", **ledger})
     import torch
 
     for rank in (0, 1):
         previous = None
-        for step in (1, 2, 3):
+        for step in steps:
             actor = output / "checkpoints" / f"global_step_{step}" / "actor"
             for contents in ("model", "optim", "extra_state"):
                 shard = actor / f"{contents}_world_size_2_rank_{rank}.pt"
@@ -167,6 +184,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--verify-compute-budget", action="store_true")
     args = parser.parse_args()
     args.output = args.output.resolve()
     config = configure(args.output)
@@ -182,6 +200,9 @@ def main():
 
     if torch.cuda.device_count() != 2:
         raise RuntimeError("Two-GPU GRPO smoke requires exactly two visible CUDA devices")
+    if args.verify_compute_budget:
+        OmegaConf.update(config, "trainer.max_training_flops", 1, force_add=True)
+        config.trainer.save_freq = 10
     make_grpo_case(args.output)
     (args.output / "checkpoints").mkdir()
     packages = {name: version(name) for name in ("torch", "transformers", "vllm", "verl", "ray")}
@@ -191,7 +212,7 @@ def main():
     OmegaConf.save(config, args.output / "resolved_config.yaml", resolve=True)
     try:
         run_ppo(config, ray.remote(SyncTask))
-        check(args.output)
+        check(args.output, verify_compute_budget=args.verify_compute_budget)
     finally:
         ray.shutdown()
 
