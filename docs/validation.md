@@ -70,3 +70,7 @@ On 2026-12-02 the integrated worktree passed all 100 CPU tests on Python 3.13.1,
 - The depth evaluator ran a tiny CPU checkpoint through all three damping modes and two depths, emitted costed results and marked missing checkpoints. Dynamic policy tests checked trace identity and shared parameter gradients. [Depth evaluation](depth_evaluation.md) · [Dynamic depth](dynamic_depth.md)
 
 Native parity, live budget stopping, the Qwen3.5 GPU backend and full-task depth curves still require accelerator qualification. The production training environment and ongoing run were isolated from this worktree.
+
+## Experimental methods
+
+The integrated five-method worktree passed 136 CPU tests on the locked research profile. Cross-depth tests exercise a real tiny Qwen3 optimizer update with fixed, random-group and mixed-group rollouts. The gradient probe uses paired teacher-forced inputs and an independent unroll oracle for the shared gradient. The loop-wise probe checks that its final readout matches the standard HF forward and leaves the model unmodified. Learned damping tests cover scalar gradients and exact fixed-alpha readout parity in FP32 and BF16. The curriculum tests use a single compute ledger convention, check whole-update stop and overshoot, and replay the next depth on resume. [Prototype entry points](experiments/README.md)

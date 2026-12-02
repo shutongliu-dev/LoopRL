@@ -18,5 +18,6 @@
 | [Paired research analysis](docs/mechanism_analysis.md) | Historical full GSM8K and MATH-500 replay from saved outputs | Multi-seed confirmation and fixed-alpha controls |
 | [Depth evaluation](docs/depth_evaluation.md) | CPU checkpoint sweep, independent alpha and depth, missing checkpoints and paired outputs | Full-task comparison and GPU performance |
 | [Dynamic depth](docs/dynamic_depth.md) | CPU policy and trace replay reference | Distributed execution, stateful cache and adaptive GRPO design |
+| [Experimental loop methods](docs/experiments/README.md) | Tiny CPU Cross-depth GRPO updates, paired gradients, loop-state readouts, learned scalar damping and curriculum budget replay | Real-checkpoint comparisons, distributed rollout and training quality |
 
 The validated native runtime is vLLM 0.28.0. Qualification of vLLM 0.24.0 remains pending. [Known issues](docs/known_issues.md)

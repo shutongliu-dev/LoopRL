@@ -48,3 +48,4 @@ Use the original checkpoint's tokenizer. Optional reference caching requires eva
 - [Compute estimates and FLOP budgets](docs/compute_profiler.md) for matched training comparisons.
 - [Checkpoint-depth evaluation](docs/depth_evaluation.md) and [paired error analysis](docs/mechanism_analysis.md). Install the `research` extra for YAML plans and plots.
 - [Dynamic depth reference](docs/dynamic_depth.md) for sequence-level policies and replay.
+- [Experimental loop methods](docs/experiments/README.md) for cross-depth GRPO, gradient and credit probes, learnable damping, and curriculum schedules.
