@@ -59,3 +59,14 @@ On 2026-12-02, the fixed-depth tiny fixture completed three actual veRL V1 GRPO 
 | 3 | 2 | 0.000921 | 0.003013 | 0.003730 | 120 |
 
 The run published initial weights and then versions 1, 2 and 3. Every observed rollout trajectory used the expected version. Both ranks wrote model, optimizer and runtime state at every step. In the shared layer 1 query projection, all 8,192 entries on each rank changed between steps 1 and 2 and again between steps 2 and 3. The run exited with status zero. See [the integration runbook](rollout.md).
+
+## Research infrastructure CPU qualification
+
+On 2026-12-02 the integrated worktree passed all 100 CPU tests on Python 3.13.1, PyTorch 2.12.1 CPU and Transformers 5.6.2. Ruff lint and format, strict mypy on the core and profiler, and compilation of GPU entry points also passed. [Dependency profile](compatibility.md)
+
+- The diagnostic CLI exercised five schedules across FP32/BF16 and eager/SDPA. Logical cache counts were 4, 6 and 10 for the four-layer fixture at 1, 2 and 4 passes. Offline replay validated version ordering on both the tiny H100 trace and the current 1.7B trace with explicitly scheduled recomputations. The 1.7B trace still contains larger numerical tails than the tiny run. [Parity diagnostics](parity_diagnostics.md)
+- Qwen3.5 tiny HF tests verified exact single-pass logits, shifted cache positions, separate convolution and recurrent state, gradients against an independent unroll and strict checkpoint reload. [Qwen3.5 scope](qwen35.md)
+- CPU tests covered analytic inference and learner cost, early budget crossing and checkpoint-ledger replay with a trainer stub. The cross-check used the historical Qwen3-1.7B architecture and FLOP estimate. [Profiler validation](compute_profiler.md)
+- The depth evaluator ran a tiny CPU checkpoint through all three damping modes and two depths, emitted costed results and marked missing checkpoints. Dynamic policy tests checked trace identity and shared parameter gradients. [Depth evaluation](depth_evaluation.md) · [Dynamic depth](dynamic_depth.md)
+
+Native parity, live budget stopping, the Qwen3.5 GPU backend and full-task depth curves still require accelerator qualification. The production training environment and ongoing run were isolated from this worktree.

@@ -2,9 +2,13 @@
 
 A dense Qwen3 checkpoint supplies all L physical decoder layers. A loop is a contiguous half-open interval [start_layer, end_layer) of M physical layers. The execution schedule is prelude, K passes of the shared block, and coda. Its length is L + M × (K − 1). Learner and rollout use the same logical-to-physical mapping with the ordered logical index as the cache identity.
 
-For K = 1 the block is evaluated once and produces the original dense result. For K > 1, naive mode assigns x ← B(x). Damped mode assigns x ← x + (B(x) − x)/K for every pass, including the first. B returns the complete residual stream. Damping runs before any coda or final norm. Each layer retains its original normalizations and Q/K rotary embeddings follow the token position across repeats. Gradients flow through every pass. The physical parameter namespace remains dense-compatible.
+For K = 1 the default schedule evaluates the block once and produces the original dense result. Naive mode assigns x ← B(x). Damped mode assigns x ← x + α(B(x) − x) for every pass, including the first. The default is α = 1/K. HF Qwen3 evaluation also accepts an explicit fixed-alpha schedule, including α < 1 at K = 1. The default schedule keeps its serialized representation and fingerprint. B returns the complete residual stream. Damping runs before the coda or final norm. Each layer retains its original normalizations and Q/K rotary embeddings follow the token position across repeats. Gradients flow through every pass. The physical parameter namespace remains dense-compatible. [Depth evaluation](depth_evaluation.md)
 
 Architecture fingerprints are derived from the normalized schedule contract and resolved Qwen3 structural configuration. Record the checkpoint revision and weight version separately. Match fingerprints across learner, rollout and evaluation. The reference policy must declare its own architecture and checkpoint revision.
+
+Qwen3.5 text has full-attention and Gated DeltaNet layers. Its HF adapter retains one module per physical layer and separates attention KV, convolution and recurrent state by logical call. Native rollout and distributed training for that backend require their own qualification. [Qwen3.5 support](qwen35.md)
+
+Dynamic sequence-level policies and trace replay are implemented in a separate CPU reference. The fixed-depth learner and rollout use static logical schedules. [Dynamic depth design](dynamic_depth.md)
 
 ## Synchronous GRPO
 

@@ -1,6 +1,6 @@
 # Design decisions
 
-1. Follow the research reference at revision 8b453ca for the half-open range, weight sharing and complete residual damping. K=1 is dense for both modes. Alpha is derived as 1/K. A serialized explicit alpha is accepted only if it matches the derived value. Anchor is outside fixed-depth LoopRL.
+1. Follow the research reference at revision 8b453ca for the half-open range, weight sharing and complete residual damping. Default K=1 is dense for both modes. Default inverse-depth alpha is derived as 1/K and an explicitly serialized value must match it. Fixed-alpha is a separately marked HF Qwen3 evaluation schedule. Anchor is outside fixed-depth LoopRL.
 2. Use HF AutoConfig/AutoModel registration for the learner and the native vLLM general plugin for rollout. Keep the schedule and fingerprint in the project core. Preserve physical checkpoint names and distinguish logical execution from parameters.
 3. Keep independent reference and native dependency profiles while qualifying the latter. Record exact binaries and GPU availability for each validation. Use the same golden inputs to test both.
 4. Use the upstream full named-tensor transport initially. A version goes live after weight completeness, architecture identity, and cache invalidation are verified. The rollout remains unable to accept the next snapshot until those checks pass.
@@ -14,3 +14,9 @@
 
 8. Keep independent vLLM Attention modules for recurrent invocations and reuse the physical projection, RMSNorm, and MLP weights. Copy only the damping entry state before execution because the native fused residual operation can mutate its input.
 9. Run the synchronous workflow through veRL V1 on Ray and gate each actor update on both the upstream rollout weight version and sampled-token log-prob parity. Accept weights as synchronized only after the upstream update operation returns.
+
+10. Keep arithmetic estimates, hardware counter measurements and elapsed time separate. Budgeted jobs opt in to a per-checkpoint ledger. Cross-budget comparisons use the same arithmetic signature and resume only from a matching ledger.
+
+11. Keep Qwen3.5 hybrid state access in the model adapter. Route logical calls to independent attention and linear-state slots, and reject a cached continuation that the supported upstream linear-attention path cannot replay correctly.
+
+12. Keep dynamic policy decisions out of the fixed-depth runtime until execution traces, cache capacity and distributed collective ordering have production contracts. Use the stateless reference to test action ordering, autograd and replay first.

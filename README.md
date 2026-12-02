@@ -1,8 +1,10 @@
 # LoopRL
 
-LoopRL retrofits dense Qwen3 checkpoints with a fixed-depth shared block for reinforcement learning. The project targets veRL synchronous GRPO with an FSDP2 learner and native vLLM rollout.
+LoopRL retrofits pretrained language models with a fixed-depth shared block for reinforcement learning. The validated Qwen3 runtime uses veRL synchronous GRPO with an FSDP2 learner and native vLLM rollout. Qwen3.5 text has a separate Hugging Face reference backend.
 
 See [status](STATUS.md) for verified features, [architecture](docs/architecture.md) for the model contract, and [compatibility](docs/compatibility.md) for dependency pins.
+
+The [research record (中文)](docs/research_progress.md) tracks experimental findings. The [experiment queue](docs/experiment_queue.md) defines the next comparisons and their launch gates.
 
 ## Reference quickstart
 
@@ -38,3 +40,11 @@ Use the original checkpoint's tokenizer. Optional reference caching requires eva
 | Hugging Face | Dense Qwen3 converted to fixed-depth Loop Qwen3 | FP32 and BF16 reference. Eager/SDPA with full attention and dynamic cache |
 | veRL FSDP2 | Loop Qwen3 | Single and dual H100 FP32/BF16 learner and reference validated ([runbook](docs/learner.md)) |
 | Native vLLM | Loop Qwen3 | Tiny vLLM 0.28.0 prefill, decode, and two-H100 synchronous GRPO verified ([runbook](docs/rollout.md)) |
+| Hugging Face | Loop Qwen3.5 text | Tiny CPU reference with logical KV and recurrent states ([support](docs/qwen35.md)) |
+
+## Research tools
+
+- [Numerical diagnostics](docs/parity_diagnostics.md) for prefill, decode, cached execution and synchronized weights.
+- [Compute estimates and FLOP budgets](docs/compute_profiler.md) for matched training comparisons.
+- [Checkpoint-depth evaluation](docs/depth_evaluation.md) and [paired error analysis](docs/mechanism_analysis.md). Install the `research` extra for YAML plans and plots.
+- [Dynamic depth reference](docs/dynamic_depth.md) for sequence-level policies and replay.
