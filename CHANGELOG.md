@@ -6,4 +6,4 @@
 - Implement the CPU-validated HF learner and dynamic cache reference.
 
 
-- Add padded veRL FSDP2 learner configuration and single-H100 FP32 and BF16 verification.
+- Add padded veRL FSDP2 learner configuration and one- and two-H100 FP32 and BF16 verification.
