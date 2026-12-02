@@ -1,0 +1,6 @@
+# Benchmark design
+
+On a pinned Qwen3-1.7B-Base revision and fixed data revisions, seeds and generated token budgets, compare original Dense veRL/vLLM, LoopRL K=1, LoopRL naive K=2, LoopRL damped K=2, and the legacy damped trainer. Verify correctness first. Warm up before measuring and preserve individual steps and raw measurements.
+
+Report rollout/train tokens per second, end-to-end step time, prefill latency, decode throughput, synchronization latency, peak allocated and reserved memory, KV cache footprint, utilization, reward and parity. Separate model parameters, optimizer/gradient state, activations and cache in memory measurements. Strong scaling fixes global batch/group size. Weak scaling fixes per-device load and reports global batch explicitly. Save the config, checkpoint and dataset revisions, runtime versions, GPU details, commit, timings and manifest for each result.
+

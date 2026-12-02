@@ -1,0 +1,14 @@
+# Compatibility
+
+| Dependency | Reference and source audit | Native combined candidate |
+| --- | --- | --- |
+| PyTorch | 2.9.1+cu128, tag commit d38164a545b4a4e4e0cf73ce67173f70574890b6 | 2.11.0, 70d99e998b4955e0049d13a98d77ae1b14db1f45 |
+| Transformers | 5.6.2, aa935fb53dc38b56f10cc86b3a74354c2e99412f | 5.9.0, 0a2757da521a7a49b8143d9e0c938f08747d682e |
+| veRL | 0.9.1, 1876b06d0a3e4e71e06230be10af14492ca8a75b | 0.9.1 |
+| vLLM | Source audit only | 0.24.0, ee0da84ab9e04ac7610e28580af62c365e898389 |
+| Python and accelerator libraries | Python 3.10.12, CUDA 12.8, NCCL 2.27.5 | Determine with the native wheel and driver qualification |
+
+The native candidate follows [veRL's vLLM dependency extra and CUDA constraints](https://github.com/verl-project/verl/blob/v0.9.1/pyproject.toml#L89). A working veRL-only install does not establish that these combined wheels or vLLM kernels run on the server. The runtime qualification must run imports, report actual driver/runtime versions and pass a real Paged KV test before adding support.
+
+LoopRL uses Apache-2.0. [veRL](https://github.com/verl-project/verl/blob/v0.9.1/LICENSE), [vLLM](https://github.com/vllm-project/vllm/blob/v0.24.0/LICENSE) and [Transformers](https://github.com/huggingface/transformers/blob/v5.6.2/LICENSE) use Apache-2.0. [PyTorch](https://github.com/pytorch/pytorch/blob/v2.9.1/LICENSE) uses BSD-style terms and includes bundled notices. Preserve source-file notices for adapted code and maintain the applicable license/notice files on redistribution. No framework binaries or model weights are shipped by this project.
+

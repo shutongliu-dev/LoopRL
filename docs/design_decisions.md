@@ -1,0 +1,7 @@
+# Design decisions
+
+1. Follow the research reference at revision 8b453ca for the half-open range, weight sharing and complete residual damping. K=1 is dense for both modes. Alpha is derived as 1/K. A serialized explicit alpha is accepted only if it matches the derived value. Anchor is outside fixed-depth LoopRL.
+2. Use HF AutoConfig/AutoModel registration for the learner and the native vLLM general plugin for rollout. Keep the schedule and fingerprint in the project core. Preserve physical checkpoint names and distinguish logical execution from parameters.
+3. Keep independent reference and native dependency profiles while qualifying the latter. Record exact binaries and GPU availability for each validation. Use the same golden inputs to test both.
+4. Use the upstream full named-tensor transport initially. A version goes live after weight completeness, architecture identity, and cache invalidation are verified. The rollout remains unable to accept the next snapshot until those checks pass.
+
