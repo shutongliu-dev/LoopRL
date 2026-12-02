@@ -13,7 +13,7 @@
 | Research module | Verified scope | Further qualification |
 | --- | --- | --- |
 | [Numerical diagnostics](docs/parity_diagnostics.md) | CPU HF matrix and archived synchronization audit | Paired native FP32/BF16 and 1.7B stage localization |
-| [Qwen3.5 text](docs/qwen35.md) | Tiny HF CPU forward, cache, gradients and round-trip | 9B checkpoint, accelerator kernels, veRL and vLLM |
+| [Qwen3.5 text](docs/qwen35.md) | Tiny HF CPU forward, cache, gradients and round-trip. 9B Base snapshot integrity verified. | Full-weight forward, accelerator kernels, veRL and vLLM |
 | [Compute profiler](docs/compute_profiler.md) | Analytic model, historical shape cross-check and CPU budget lifecycle tests | Live GPU budget and MFU integration |
 | [Paired research analysis](docs/mechanism_analysis.md) | Historical full GSM8K and MATH-500 replay from saved outputs | Multi-seed confirmation and fixed-alpha controls |
 | [Depth evaluation](docs/depth_evaluation.md) | CPU checkpoint sweep, independent alpha and depth, missing checkpoints and paired outputs | Full-task comparison and GPU performance |
