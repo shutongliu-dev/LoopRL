@@ -12,3 +12,6 @@ The native candidate follows [veRL's vLLM dependency extra and CUDA constraints]
 
 LoopRL uses Apache-2.0. [veRL](https://github.com/verl-project/verl/blob/v0.9.1/LICENSE), [vLLM](https://github.com/vllm-project/vllm/blob/v0.24.0/LICENSE) and [Transformers](https://github.com/huggingface/transformers/blob/v5.6.2/LICENSE) use Apache-2.0. [PyTorch](https://github.com/pytorch/pytorch/blob/v2.9.1/LICENSE) uses BSD-style terms and includes bundled notices. Preserve source-file notices for adapted code and maintain the applicable license/notice files on redistribution. No framework binaries or model weights are shipped by this project.
 
+
+
+The tested reference CUDA environment is recorded in [learner-cu128.txt](../requirements/learner-cu128.txt) and installed using the [learner runbook](learner.md). The freeze excludes the two editable packages and replaces the local wheel URL with the matching official CUDA 12.8 version.

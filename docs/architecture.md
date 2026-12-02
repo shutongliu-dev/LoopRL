@@ -17,3 +17,5 @@ The controller assigns each prompt a unique group ID, samples G responses on the
 - Cross-runtime BF16 uses greedy-independent teacher-forced trajectories with temperature 1 and no top-k or top-p filtering. For unmasked scored response tokens require mean absolute delta log-prob ≤ 0.02, P99 ≤ 0.10, maximum ≤ 0.25, mean forward KL ≤ 0.005 and top-1 agreement ≥ 98%. Also report median, P95, maximum, outlier positions, ratio quantiles and top-k agreement. Compare FP32 and block outputs to diagnose failures. These gates precede any parity results.
 - Run three real policy updates with synchronized weights before benchmarking. Confirm checkpoint-resume and reject any stale behavior snapshot. Apply the parity gate at initial load and after each synchronization. See [benchmark design](benchmark.md).
 
+
+The tiny BF16 learner smoke compares against the same BF16 parameter-cast and autocast reference with gradient rtol 0.05 and atol 0.001 to allow differences from accumulation order. AdamW state and checkpoint replay keep the FP32 learner gates.

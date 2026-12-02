@@ -30,3 +30,8 @@ Select native executor for training rollout and the HF model as a correctness re
 
 Qwen3 uses one physical ModuleList and Qwen3Attention indexes the cache by the construction layer ID. Reuse the same decoder instances and provide each recurrent call an explicit cache view with its logical destination. Qwen3 computes masks and rotary position embeddings once before traversing the layers, and uses GradientCheckpointingLayer for each decoder call. [Qwen3 source](https://github.com/huggingface/transformers/blob/v5.6.2/src/transformers/models/qwen3/modeling_qwen3.py), [cache source](https://github.com/huggingface/transformers/blob/v5.6.2/src/transformers/cache_utils.py)
 
+
+
+## Rollout log-probability convention
+
+vLLM computes raw log-probs before sampling transformations in its raw mode. veRL passes logprobs_mode to the engine and recomputes learner scores using the batch temperature. Set temperature to one and disable truncation for the initial cross-runtime gate. Preserve raw and behavior probabilities independently when enabling transformed sampling. [vLLM sampler](https://github.com/vllm-project/vllm/blob/v0.24.0/vllm/v1/sample/sampler.py#L85), [veRL server](https://github.com/verl-project/verl/blob/v0.9.1/verl/workers/rollout/vllm_rollout/vllm_async_server.py#L338)

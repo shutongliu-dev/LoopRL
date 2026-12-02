@@ -6,3 +6,6 @@
 4. Use the upstream full named-tensor transport initially. A version goes live after weight completeness, architecture identity, and cache invalidation are verified. The rollout remains unable to accept the next snapshot until those checks pass.
 
 5. Use a per-call view around HF DynamicCache so physical weights and HF Attention.layer_idx remain unchanged. Cache slots belong to the model instance and architecture. Reject foreign caches and unsupported generation modes. Callers must discard caches after changing weights.
+
+
+6. Isolate the learner gradient check from optimizer sensitivity to tiny gradient differences. Compare the engine gradient to an independently computed HF gradient, then feed the same validated gradient into both optimizers to test AdamW and its state. The BF16 oracle mirrors parameter casts, preserves FP32 RoPE buffers, and accumulates microbatch gradients in FP32. The FP32 oracle computes the entire global batch independently.

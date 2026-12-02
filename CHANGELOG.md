@@ -4,3 +4,6 @@
 
 - Define the fixed-depth Qwen3 architecture and pin the upstream integration profiles.
 - Implement the CPU-validated HF learner and dynamic cache reference.
+
+
+- Add padded veRL FSDP2 learner configuration and single-H100 FP32 and BF16 verification.
