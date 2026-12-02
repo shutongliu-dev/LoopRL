@@ -1,5 +1,3 @@
-from dataclasses import asdict
-
 from huggingface_hub.dataclasses import strict
 from transformers import Qwen3Config
 
@@ -39,7 +37,7 @@ class Qwen3LoopConfig(Qwen3Config):
         if self.loop is not None:
             schedule = self.loop_config
             schedule.stages(self.num_hidden_layers)
-            self.loop = asdict(schedule)
+            self.loop = schedule.to_dict()
 
     @property
     def loop_config(self) -> LoopConfig | None:
@@ -57,7 +55,7 @@ class Qwen3LoopConfig(Qwen3Config):
         fields.update(
             model_type=cls.model_type,
             architectures=["Qwen3LoopForCausalLM"],
-            loop=asdict(loop),
+            loop=loop.to_dict(),
             use_cache=False,
         )
         return cls.from_dict(fields)

@@ -1,0 +1,29 @@
+evaluation:
+  loop_counts: [1, 2, 3, 4, 6, 8]
+  checkpoints: [0, 50, 100, 150, 200, 300, 600]
+  damping_modes: [inverse_depth, fixed, none]
+  fixed_alpha: 0.5
+  loop_block: [12, 16]
+  datasets: [gsm8k, math500]
+  dataset_paths:
+    gsm8k: data/math_eval_gsm8k_test.jsonl
+    math500: data/math_eval_math500.jsonl
+  checkpoint_paths:
+    0: checkpoints/base
+    200: checkpoints/step-200-hf
+  checkpoint_training:
+    0:
+      flops: 0
+    200:
+      loops: 2
+  tokenizer: checkpoints/base
+  seed: 42
+  dtype: bfloat16
+  attention_backend: sdpa
+  use_cache: true
+  batch_size: 64
+  max_new_tokens: 512
+  warmup_repetitions: 1
+  sampling: greedy
+  estimate_flops: true
+  verifier: looprl.research.math_verifier:score_legacy

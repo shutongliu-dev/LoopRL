@@ -45,7 +45,7 @@ class Qwen3LoopModel(Qwen3Model):
         **kwargs,
     ):
         schedule = self.config.loop_config
-        if schedule is None or schedule.num_loops == 1:
+        if schedule is None or (schedule.num_loops == 1 and not schedule.should_damp):
             return super().forward(
                 input_ids=input_ids,
                 attention_mask=attention_mask,
@@ -151,7 +151,7 @@ class Qwen3LoopForCausalLM(Qwen3ForCausalLM):
         self, generation_config, model_kwargs, generation_mode, *a, **kw
     ):
         schedule = self.config.loop_config
-        if schedule is None or schedule.num_loops == 1:
+        if schedule is None or (schedule.num_loops == 1 and not schedule.should_damp):
             return super()._prepare_cache_for_generation(
                 generation_config, model_kwargs, generation_mode, *a, **kw
             )

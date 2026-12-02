@@ -23,6 +23,8 @@ class LoopQwen3ForCausalLM(Qwen3ForCausalLM):
         config = vllm_config.model_config.hf_config
         if not isinstance(config, Qwen3LoopConfig):
             raise TypeError("LoopRL's native model requires the registered Qwen3LoopConfig")
+        if config.loop_config is not None and config.loop_config.damping_policy == "fixed":
+            raise NotImplementedError("Fixed-alpha damping is qualified only for HF evaluation")
         parallel = vllm_config.parallel_config
         if parallel.tensor_parallel_size != 1 or parallel.pipeline_parallel_size != 1:
             raise NotImplementedError("LoopRL's native executor requires TP=1 and PP=1")
